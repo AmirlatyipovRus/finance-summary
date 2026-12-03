@@ -4,7 +4,7 @@ import plistlib
 import sys
 import uuid
 
-PAGES = 'https://amirlatyipovrus.github.io/finance-summary/'
+PAGES = 'https://amirlatyipovrus.github.io/finance-summary/?v=3'
 ENDPOINT = 'https://script.google.com/macros/s/AKfycbz5FrERK1ktBiCyZD8atwTg-MXQckvepkcTztvVtttFZ8b03Zqk5J8RjwT5j8i3A6qQ/exec'
 def identifier():
     return str(uuid.uuid4()).upper()
