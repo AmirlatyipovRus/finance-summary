@@ -3,7 +3,11 @@ const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'RUB', maximumFractionDigits:2});
 const fmt = value => money.format(value);
 const colors = ['#7754cd','#e484a2','#df9a35','#4e9d8b','#677ec2','#a47493'];
-let readKey = sessionStorage.getItem('finance-summary-key') || '';
+const shortcutKey = new URLSearchParams(location.hash.slice(1)).get('access');
+if (shortcutKey !== null) history.replaceState(null, '', location.pathname + location.search);
+let readKey = /^[a-f0-9]{64}$/i.test(shortcutKey || '')
+  ? shortcutKey.toLowerCase()
+  : sessionStorage.getItem('finance-summary-key') || '';
 let requestNumber = 0;
 const theme = localStorage.getItem('finance-summary-theme');
 if (theme) document.documentElement.dataset.theme = theme;

@@ -66,10 +66,19 @@ function categoryIndex(categories, operation) {
   return -1;
 }
 
+function bareMonthYear(month) {
+  return month >= 9 && month <= 12 ? 2026 : null;
+}
+
+function findMonthSheet(book, year, month) {
+  const name = MONTHS[month - 1];
+  return book.getSheetByName(name + ' ' + year) || (year === bareMonthYear(month) && book.getSheetByName(name));
+}
+
 function monthSheet(book, year, month) {
   const name = MONTHS[month - 1];
   const title = name + ' ' + year;
-  const sheet = book.getSheetByName(title) || (year === 2026 && month >= 9 && month <= 11 && book.getSheetByName(name));
+  const sheet = findMonthSheet(book, year, month);
   if (sheet) return sheet;
 
   const template = book.getSheetByName('Ноябрь');
@@ -79,10 +88,9 @@ function monthSheet(book, year, month) {
     copy.setName(title);
     copy.getRange('A1').setValue('УЧЁТ ЛИЧНЫХ ФИНАНСОВ — МЕСЯЦ: ' + title);
     copy.getRangeList(['E8:AI11','E16:AI43']).clearContent();
-    const previousMonth = MONTHS[(month + 10) % 12];
+    const previousMonth = month === 1 ? 12 : month - 1;
     const previousYear = month === 1 ? year - 1 : year;
-    const previous = book.getSheetByName(previousMonth + ' ' + previousYear) ||
-      (previousYear === 2026 && ['Сентябрь','Октябрь','Ноябрь'].includes(previousMonth) && book.getSheetByName(previousMonth));
+    const previous = findMonthSheet(book, previousYear, previousMonth);
     if (previous) copy.getRange('B3').setFormula("='" + previous.getName().replace(/'/g, "''") + "'!B4");
     else copy.getRange('B3').clearContent();
     return copy;
@@ -197,8 +205,8 @@ function buildSummary(book, requested, now) {
     const match = sheet.getName().match(/^([А-Яа-яЁё]+)(?: (\d{4}))?$/);
     if (!match) continue;
     const month = MONTHS.indexOf(match[1]) + 1;
-    if (!month || (!match[2] && (month < 9 || month > 11))) continue;
-    const year = Number(match[2] || 2026);
+    const year = match[2] ? Number(match[2]) : bareMonthYear(month);
+    if (!month || !year) continue;
     const id = year + '-' + String(month).padStart(2,'0');
     if (!byMonth.has(id) || match[2]) byMonth.set(id,{id,label:MONTHS[month-1] + ' ' + year,sheet});
   }

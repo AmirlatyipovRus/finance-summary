@@ -16,8 +16,8 @@ def action(name, **parameters):
 def variable(identity, name):
     return {'Type': 'ActionOutput', 'OutputUUID': identity, 'OutputName': name}
 
-def token(value):
-    return {'Value': {'string': '\ufffc', 'attachmentsByRange': {'{0, 1}': value}},
+def token(value, prefix=''):
+    return {'Value': {'string': prefix + '\ufffc', 'attachmentsByRange': {'{' + str(len(prefix)) + ', 1}': value}},
             'WFSerializationType': 'WFTextTokenString'}
 
 def attach(value):
@@ -30,16 +30,16 @@ def body(fields):
                       'WFSerializationType': 'WFTextTokenString'}, 'WFValue': token(value)})
     return {'Value': {'WFDictionaryFieldValueItems': items}, 'WFSerializationType': 'WFDictionaryFieldValue'}
 
-menu, ask, key, response, result, conditional, category, retry, page = [identifier() for _ in range(9)]
+menu, ask, key, response, result, conditional, category, retry, hash_input, digest, page = [identifier() for _ in range(11)]
 record = 'Записать операцию'
 summary = 'Открыть сводку'
 fields = {'key': variable(key,'Text'), 'operation': variable(ask,'Provided Input')}
 actions = [
+    action('gettext', UUID=key, WFTextActionText='ВСТАВЬТЕ_КЛЮЧ'),
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=0,
            WFMenuPrompt='Что сделать?', WFMenuItems=[record, summary]),
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=1, WFMenuItemTitle=record),
     action('ask', UUID=ask, WFAskActionPrompt='Введите трату: Пятёрочка, 500\nДля прихода: + Авито, 1200', WFInputType='Text'),
-    action('gettext', UUID=key, WFTextActionText='ВСТАВЬТЕ_КЛЮЧ'),
     action('downloadurl', UUID=response, WFURL=ENDPOINT, WFHTTPMethod='POST', WFHTTPBodyType='JSON', WFJSONValues=body(fields)),
     action('gettext', UUID=result, WFTextActionText=token(variable(response,'Contents of URL'))),
     action('conditional', GroupingIdentifier=conditional, WFControlFlowMode=0, WFCondition=8,
@@ -53,7 +53,9 @@ actions = [
     action('showresult', Text=token(variable(result,'Text'))),
     action('conditional', GroupingIdentifier=conditional, WFControlFlowMode=2),
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=1, WFMenuItemTitle=summary),
-    action('url', UUID=page, WFURLActionURL=PAGES),
+    action('gettext', UUID=hash_input, WFTextActionText=token(variable(key,'Text'), 'finance-summary-v1:')),
+    action('hash', UUID=digest, WFHashType='SHA256', WFInput=attach(variable(hash_input,'Text'))),
+    action('url', UUID=page, WFURLActionURL=token(variable(digest,'Hash'), PAGES + '#access=')),
     action('openurl', WFInput=attach(variable(page,'URL'))),
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=2),
 ]
@@ -66,7 +68,7 @@ workflow = {
     'WFWorkflowInputContentItemClasses': [],
     'WFWorkflowIcon': {'WFWorkflowIconStartColor':946986751,'WFWorkflowIconGlyphNumber':59511},
     'WFWorkflowImportQuestions': [
-        {'ActionIndex':3,'ParameterKey':'WFTextActionText','Text':'Вставьте личный ключ действующей команды «Записать в финансы».','Category':'Parameter'},
+        {'ActionIndex':0,'ParameterKey':'WFTextActionText','Text':'Вставьте личный ключ действующей команды «Записать в финансы».','Category':'Parameter'},
     ],
     'WFWorkflowActions': actions,
 }
