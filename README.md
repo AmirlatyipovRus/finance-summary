@@ -3,7 +3,7 @@
 Мобильная сводка для помесячной таблицы Google Sheets и команда для iPhone.
 
 - [Открыть сводку](https://amirlatyipovrus.github.io/finance-summary/)
-- [Скачать команду «Финансы»](https://amirlatyipovrus.github.io/finance-summary/finance.shortcut)
+- [Скачать команду «Финансы»](https://amirlatyipovrus.github.io/finance-summary/%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D1%8B.shortcut)
 
 При импорте команды и первом открытии сводки нужен действующий личный ключ. В приложении доступны запись доходов и расходов и просмотр сводки. Для записи дохода поставьте перед названием плюс, например `+ Авито, 1200`.
 

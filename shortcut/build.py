@@ -36,7 +36,7 @@ summary = 'Открыть сводку'
 fields = {'key': variable(key,'Text'), 'operation': variable(ask,'Provided Input')}
 actions = [
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=0,
-           WFMenuItems=[{'WFItemType':0,'WFMenuItemTitle':name} for name in (record,summary)]),
+           WFMenuPrompt='Что сделать?', WFMenuItems=[record, summary]),
     action('choosefrommenu', GroupingIdentifier=menu, WFControlFlowMode=1, WFMenuItemTitle=record),
     action('ask', UUID=ask, WFAskActionPrompt='Введите трату: Пятёрочка, 500\nДля прихода: + Авито, 1200', WFInputType='Text'),
     action('gettext', UUID=key, WFTextActionText='ВСТАВЬТЕ_КЛЮЧ'),
